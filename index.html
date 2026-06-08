@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANVIL SMP STORE - Premium Marketplace</title>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* CSS RESET & BASE STYLES */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        body {
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 40%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7c3aed;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+
+        /* COMMON GLASSMORPHISM & UTILITIES */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+        }
+
+        .neon-glow-purple {
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .neon-glow-cyan {
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.6);
+            filter: brightness(1.1);
+        }
+
+        .btn-gradient:active {
+            transform: translateY(1px);
+        }
+
+        /* LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0f172a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+        }
+
+        .loading-logo-container {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        .loading-logo-text {
+            font-size: 2.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ffffff 0%, #8b5cf6 50%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(124, 58, 237, 0.6));
+        }
+
+        .loading-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .loader-box {
+            width: 320px;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c3aed, #06b6d4);
+            box-shadow: 0 0 10px #06b6d4;
+            transition: width 0.1s linear;
+        }
+
+        .loading-status-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        #loading-status {
+            font-weight: 500;
+            color: #06b6d4;
+        }
+
+        /* PARTICLE EFFECT BACKGROUND FOR HERO & LOADING */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+
+        /* MAIN CONTENT CONTAINER (FADE IN) */
+        #main-site {
+            opacity: 0;
+            transition: opacity 0.8s ease-in;
+            display: none;
+        }
+
+        /* HEADER & NAVBAR */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 15px 0;
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 0;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+
+        .logo-nav {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+        }
+
+        .logo-nav span {
+            background: linear-gradient(135deg, #7c3aed, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .nav-item a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 4px;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item a:hover, .nav-item a.active {
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+        }
+
+        .nav-item a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #7c3aed, #06b6d4);
+            box-shadow: 0 0 8px #06b6d4;
+            transition: width 0.3s ease;
+        }
+
+        .nav-item a:hover::after, .nav-item a.active::after {
+            width: 100%;
+        }
+
+        /* HERO SECTION */
+        #home {
+            position: relative;
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0 20px;
+            background: radial-gradient(circle at center, rgba(17, 24, 39, 0.3) 0%, #0f172a 100%);
+            overflow: hidden;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            max-width: 800px;
+        }
+
+        .hero-logo-box {
+            animation: floating 4s ease-in-out infinite;
+            margin-bottom: 25px;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ffffff 30%, #a78bfa 70%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 25px rgba(124, 58, 237, 0.5));
+            line-height: 1.1;
+        }
+
+        .hero-subtitle {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 15px;
+            margin-bottom: 35px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero-btn {
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        /* FLOATING CUBES (PARALLAX EFFECT) */
+        .cube-deco {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.05);
+            border-radius: 8px;
+            pointer-events: none;
+            animation: floating-reverse 6s ease-in-out infinite;
+        }
+
+        /* MAIN CONTENT STORE CONTAINER */
+        .store-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: inline-block;
+            background: linear-gradient(90deg, #fff, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        /* CATEGORY TABS */
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 45px;
+        }
+
+        .tab-btn {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 30px;
+            border-radius: 30px;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(8px);
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+            border-color: rgba(124, 58, 237, 0.5);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .tab-btn.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
+            border-color: transparent;
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.5);
+        }
+
+        /* CATALOG LAYOUT */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* PREMIUM PRODUCT CARD */
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+            transition: left 0.6s ease;
+            pointer-events: none;
+        }
+
+        .product-card:hover::before {
+            left: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(124, 58, 237, 0.25);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .card-img-container {
+            width: 100%;
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .card-img {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px;
+            object-fit: contain;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+        }
+
+        /* Battlepass Specific Clean Icon Layout */
+        .battlepass-icon-container {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, transparent 70%);
+        }
+
+        .battlepass-icon {
+            color: #06b6d4;
+            filter: drop-shadow(0 0 15px rgba(6, 182, 212, 0.8));
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        .product-card:hover .card-img {
+            transform: scale(1.1);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(6, 182, 212, 0.2);
+            border: 1px solid #06b6d4;
+            color: #06b6d4;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .card-body {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+
+        .card-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #06b6d4;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-desc {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-detail {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .btn-detail:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-buy {
+            padding: 10px 15px;
+            font-size: 0.85rem;
+        }
+
+        /* MODAL / OVERLAY FOR DETAIL & CHECKOUT */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            padding: 35px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #ef4444;
+            border-color: transparent;
+            transform: rotate(90deg);
+        }
+
+        /* DETAIL PANEL INTERNALS */
+        .detail-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .detail-img-box {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .detail-img-box img {
+            max-width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+        }
+
+        .detail-info h2 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #fff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .detail-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .meta-tag {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .meta-tag.status {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .meta-tag.price {
+            background: rgba(6, 182, 212, 0.15);
+            border-color: #06b6d4;
+            color: #06b6d4;
+        }
+
+        .detail-desc-full {
+            color: rgba(255,255,255,0.75);
+            line-height: 1.6;
+            font-size: 0.98rem;
+            margin-bottom: 30px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #7c3aed;
+        }
+
+        /* CHECKOUT PANEL INTERNALS & FORMS */
+        .checkout-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .checkout-summary-box {
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .summary-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 12px;
+        }
+
+        .summary-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .summary-price {
+            color: #06b6d4;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        /* Battlepass Variant Segment Control */
+        .bp-option-container {
+            margin: 15px 0;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .bp-option-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #a78bfa;
+            letter-spacing: 0.5px;
+        }
+
+        .bp-btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .bp-opt-btn {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .bp-opt-btn:hover {
+            color: #fff;
+            border-color: rgba(6, 182, 212, 0.5);
+        }
+
+        .bp-opt-btn.active {
+            background: linear-gradient(135deg, #06b6d4, #7c3aed);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 10px rgba(124, 58, 237, 0.3);
+        }
+
+        /* Payment Methods Grid */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .pay-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .pay-card:hover {
+            border-color: rgba(124, 58, 237, 0.4);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .pay-card.active {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.15);
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.3);
+            color: #a78bfa;
+        }
+
+        .pay-icon {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+        }
+
+        .pay-card.active .pay-icon {
+            background: #7c3aed;
+            box-shadow: 0 0 6px #7c3aed;
+        }
+
+        .total-payment-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-right: 3px solid #06b6d4;
+        }
+
+        .total-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .total-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #06b6d4;
+        }
+
+        .btn-checkout-submit {
+            width: 100%;
+            padding: 14px;
+            font-size: 1rem;
+            margin-top: 15px;
+        }
+
+        /* WHATSAPP REDIRECT LOADING OVERLAY */
+        #wa-loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #wa-loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .wa-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(34, 197, 94, 0.1);
+            border-left-color: #22c55e;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.5));
+            margin-bottom: 20px;
+        }
+
+        .wa-loading-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        .wa-loading-sub {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #111827;
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        .footer-highlight {
+            color: #7c3aed;
+            font-weight: 600;
+        }
+
+        /* ANIMATIONS DEFINITIONS */
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes floating-reverse {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(15px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* MOBILE RESPONSIVENESS */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-subtitle {
+                font-size: 1.1rem;
+                letter-spacing: 1px;
+            }
+            .nav-menu {
+                gap: 15px;
+            }
+            .nav-item a {
+                font-size: 0.8rem;
+            }
+            .logo-nav {
+                font-size: 1.1rem;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+            .tabs-container {
+                flex-wrap: wrap;
+            }
+            .tab-btn {
+                padding: 10px 20px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen">
+        <div class="particles" id="loading-particles"></div>
+        <div class="loading-logo-container">
+            <h1 class="loading-logo-text">ANVIL SMP</h1>
+            <div class="loading-subtitle">PREMIUM STORE</div>
+        </div>
+        <div class="loader-box">
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+            <div class="loading-status-container">
+                <span id="loading-status">Menginisialisasi...</span>
+                <span id="loading-percentage">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SITE STRUCT -->
+    <div id="main-site">
+        
+        <!-- STICKY HEADER -->
+        <header id="main-header">
+            <div class="navbar-container">
+                <a href="#home" class="logo-nav">
+                    <i data-lucide="anvil" style="color: #06b6d4;"></i> ANVIL SMP <span>STORE</span>
+                </a>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="#home" class="nav-link active" onclick="setActiveLink(this)">Home</a></li>
+                    <li class="nav-item"><a href="#shop" class="nav-link" onclick="setActiveLink(this)">Shop</a></li>
+                </ul>
+            </div>
+        </header>
+
+        <!-- HERO SECTION -->
+        <section id="home">
+            <div class="particles" id="hero-particles"></div>
+            
+            <!-- Floating Decorative Cubes -->
+            <div class="cube-deco" style="width: 40px; height: 40px; top: 20%; left: 15%; animation-delay: 0s;"></div>
+            <div class="cube-deco" style="width: 60px; height: 60px; top: 65%; left: 80%; animation-delay: 1.5s;"></div>
+            <div class="cube-deco" style="width: 30px; height: 30px; top: 75%; left: 10%; animation-delay: 0.5s;"></div>
+            <div class="cube-deco" style="width: 50px; height: 50px; top: 15%; left: 85%; animation-delay: 2.2s;"></div>
+
+            <div class="hero-content">
+                <div class="hero-logo-box">
+                    <h1 class="hero-title">ANVIL SMP STORE</h1>
+                    <p class="hero-subtitle">Premium Rank & Battlepass Marketplace</p>
+                </div>
+                <button class="btn-gradient hero-btn" onclick="scrollToShop()">
+                    <i data-lucide="shopping-bag"></i> SHOP NOW
+                </button>
+            </div>
+        </section>
+
+        <!-- STORE SECTION -->
+        <section id="shop">
+            <div class="store-container">
+                
+                <div class="section-header">
+                    <h2 class="section-title">Katalog Produk</h2>
+                    <p style="color: rgba(255,255,255,0.5);">Pilih kategori item premium yang ingin kamu dapatkan</p>
+                </div>
+
+                <!-- CATEGORY TABS -->
+                <div class="tabs-container">
+                    <button class="tab-btn active" onclick="filterCategory('ALL', this)">SEMUA</button>
+                    <button class="tab-btn" onclick="filterCategory('RANK', this)">RANK STORE</button>
+                    <button class="tab-btn" onclick="filterCategory('BATTLEPASS', this)">BATTLEPASS</button>
+                </div>
+
+                <!-- CATALOG GRID -->
+                <div class="catalog-grid" id="catalog-products">
+                    <!-- Dynamic Generation via JS -->
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>&copy; 2026 <span class="footer-highlight">ANVIL SMP STORE</span>. All Rights Reserved.</p>
+            <p style="font-size: 0.8rem; color: rgba(255,255,255,0.3);">Kami tidak berafiliasi dengan Mojang AB atau Microsoft.</p>
+        </footer>
+
+    </div>
+
+    <!-- DETAIL PRODUCT OVERLAY MODAL -->
+    <div class="overlay" id="detail-overlay">
+        <div class="modal-content glass-card neon-glow-purple">
+            <button class="close-modal" onclick="closeOverlay('detail-overlay')">
+                <i data-lucide="x"></i>
+            </button>
+            <div id="detail-modal-body">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT OVERLAY MODAL -->
+    <div class="overlay" id="checkout-overlay">
+        <div class="modal-content glass-card neon-glow-cyan">
+            <button class="close-modal" onclick="closeOverlay('checkout-overlay')">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="checkout-layout">
+                <div class="section-header" style="margin-bottom: 20px;">
+                    <h2 class="section-title" style="font-size: 1.8rem;">Checkout Premium</h2>
+                </div>
+
+                <div class="checkout-summary-box" id="checkout-item-summary">
+                    <!-- Injected Summary Info -->
+                </div>
+
+                <!-- BUYER FORM -->
+                <form id="buyer-form" onsubmit="handleFormSubmit(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="buyer-name">Nama / Nickname Minecraft</label>
+                        <input type="text" id="buyer-name" class="form-input" placeholder="Masukkan Nickname Anda..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="buyer-msg">Pesan / Catatan Tambahan</label>
+                        <textarea id="buyer-msg" class="form-input" rows="3" placeholder="Masukkan pesan khusus jika ada..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Metode Pembayaran</label>
+                        <div class="payment-methods">
+                            <div class="pay-card active" onclick="selectPayment('DANA', this)">
+                                <div class="pay-icon"></div>
+                                DANA
+                            </div>
+                            <div class="pay-card" onclick="selectPayment('GOPAY', this)">
+                                <div class="pay-icon"></div>
+                                GOPAY
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="total-payment-box">
+                        <span class="total-label">Total Pembayaran:</span>
+                        <span class="total-val" id="checkout-total-val">Rp0</span>
+                    </div>
+
+                    <button type="submit" class="btn-gradient btn-checkout-submit">
+                        <i data-lucide="send"></i> Kirim Form Pembelian
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- WHATSAPP LOADING SCREEN ANIMATION -->
+    <div id="wa-loading-overlay">
+        <div class="wa-spinner"></div>
+        <div class="wa-loading-text">Menghubungkan ke WhatsApp...</div>
+        <div class="wa-loading-sub">Mohon tunggu, invoice premium sedang disiapkan.</div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // TARGET WHATSAPP PHONE NUMBER
+        const WHATSAPP_NUMBER = "+6289699364087";
+
+        // PRODUCT DATA ENGINE
+        const products = [
+            {
+                id: "rank_stone",
+                category: "RANK",
+                name: "Rank Stone",
+                price: 0,
+                displayPrice: "FREE",
+                img: "https://i.postimg.cc/wTfF8W0P/null-(4).png",
+                shortDesc: "Dapatkan akses dasar kit Stone gratis.",
+                longDesc: "Rank pemula gratis bagi seluruh petualang Anvil SMP. Fitur yang didapatkan meliputi: Akses prefix kit dasar, Chat publik standard, claim block pemula, dan hak kenyamanan bermain reguler."
+            },
+            {
+                id: "rank_iron",
+                category: "RANK",
+                name: "Rank Iron",
+                price: 5000,
+                displayPrice: "Rp5.000",
+                img: "https://i.postimg.cc/RZvmyZpw/null-(2).png",
+                shortDesc: "Kit Iron, prefix unik, bonus esensial.",
+                longDesc: "Tingkatkan ketahananmu dengan Rank Iron. Dapatkan prefix eksklusif [Iron] di chat, akses kit Iron harian, kapasitas claim area lebih luas, serta prioritas masuk room saat server penuh."
+            },
+            {
+                id: "rank_gold",
+                category: "RANK",
+                name: "Rank Gold",
+                price: 9000,
+                displayPrice: "Rp9.000",
+                img: "https://i.postimg.cc/rsTZsK4M/null-(3).png",
+                shortDesc: "Kit Gold, chat berkilau, multiplier koin.",
+                longDesc: "Tampil bersinar dengan Rank Gold. Memberikan hak istimewa berupa prefix emas [Gold], chat berwarna kustom, kit Gold eksklusif mingguan, serta multiplier koin tambahan dari berburu monster."
+            },
+            {
+                id: "rank_diamond",
+                category: "RANK",
+                name: "Rank Diamond",
+                price: 15000,
+                displayPrice: "Rp15.000",
+                img: "https://i.postimg.cc/rsdXGdm2/null-(1).png",
+                shortDesc: "Akses premium, kit berlian, set perk perkasa.",
+                longDesc: "Menjadi elit terpandang dengan Rank Diamond. Memberikan benefit: Prefix berlian kustom, kit Diamond superior, akses command pembantu esensial, penambahan batas slot home/sethome, serta partikel glow ringan."
+            },
+            {
+                id: "rank_vip",
+                category: "RANK",
+                name: "Rank VIP",
+                price: 25000,
+                displayPrice: "Rp25.000",
+                img: "https://i.postimg.cc/c4Xwtr31/null.png",
+                shortDesc: "Kasta tertinggi, kit ultimate, support prioritas.",
+                longDesc: "Kasta tertinggi untuk petualang sejati Anvil SMP. Fasilitas eksklusif meliputi: Prefix legendaris [VIP], chat full gradasi warna, akses seluruh kit premium secara berkala, custom joinsound effect, support eksklusif, serta kosmetik bawaan tingkat tinggi."
+            },
+            {
+                id: "battlepass",
+                category: "BATTLEPASS",
+                name: "Anvil Battlepass",
+                price: 20000, // Default to full price
+                halfPrice: 10000,
+                fullPrice: 20000,
+                displayPrice: "Mulai Rp10.000",
+                isBattlepass: true,
+                shortDesc: "Akses quest premium berhadiah item musiman super langka.",
+                longDesc: "Anvil Battlepass Musim Ini! Selesaikan tantangan mingguan dan buka tier berhadiah item kosmetik, pet, key crate, uang saku in-game, dan material langka lainnya. Tersedia opsi Setengah Musim (Tier 1-50) atau Penuh (Tier 1-100)."
+            }
+        ];
+
+        // ACTIVE STATE FOR CHECKOUT TRANSACTION
+        let currentSelectedProduct = null;
+        let selectedPaymentMethod = "DANA";
+        let selectedBPOption = "FULL"; // "HALF" or "FULL"
+
+        // LOADING ENGINE
+        document.addEventListener("DOMContentLoaded", () => {
+            // Generate Particles for loader screen
+            createParticles("loading-particles", 25);
+            createParticles("hero-particles", 40);
+            
+            // Render catalog cards immediately
+            renderCatalog("ALL");
+            
+            // Init Icons
+            lucide.createIcons();
+
+            // Progress tracking variables
+            const fill = document.getElementById("progress-fill");
+            const statusText = document.getElementById("loading-status");
+            const percentText = document.getElementById("loading-percentage");
+            
+            const steps = [
+                { progress: 20, status: "Loading Assets..." },
+                { progress: 50, status: "Loading Store..." },
+                { progress: 85, status: "Loading Products..." },
+                { progress: 100, status: "Ready..." }
+            ];
+
+            let currentStepIdx = 0;
+            let currentPercent = 0;
+
+            const progressInterval = setInterval(() => {
+                if (currentPercent < steps[currentStepIdx].progress) {
+                    currentPercent++;
+                    fill.style.width = currentPercent + "%";
+                    percentText.innerText = currentPercent + "%";
+                } else {
+                    statusText.innerText = steps[currentStepIdx].status;
+                    if (currentPercent >= 100) {
+                        clearInterval(progressInterval);
+                        setTimeout(fadeTransition, 400);
+                    } else {
+                        currentStepIdx++;
+                    }
+                }
+            }, 25);
+        });
+
+        // STICKY HEADER SCROLL EVENT
+        window.addEventListener("scroll", () => {
+            const header = document.getElementById("main-header");
+            if (window.scrollY > 50) {
+                header.classList.add("scrolled");
+            } else {
+                header.classList.remove("scrolled");
+            }
+        });
+
+        function fadeTransition() {
+            const loader = document.getElementById("loading-screen");
+            const mainSite = document.getElementById("main-site");
+            
+            loader.style.opacity = "0";
+            loader.style.visibility = "hidden";
+            
+            mainSite.style.display = "block";
+            setTimeout(() => {
+                mainSite.style.opacity = "1";
+            }, 50);
+        }
+
+        // GENERATE PROCEDURAL FLOATING PARTICLES
+        function createParticles(containerId, count) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement("div");
+                particle.classList.add("particle");
+                
+                const size = Math.random() * 5 + 3;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 5 + 5;
+                const delay = Math.random() * 5;
+                
+                particle.style.width = size + "px";
+                particle.style.height = size + "px";
+                particle.style.left = left + "%";
+                particle.style.animationDuration = duration + "s";
+                particle.style.animationDelay = "-" + delay + "s";
+                
+                if (Math.random() > 0.5) {
+                    particle.style.background = "rgba(6, 182, 212, 0.4)";
+                }
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // SCROLL HANDLING
+        function scrollToShop() {
+            const shopSection = document.getElementById("shop");
+            shopSection.scrollIntoView({ behavior: "smooth" });
+            
+            // Set nav active indicator
+            const links = document.querySelectorAll(".nav-link");
+            links.forEach(l => l.classList.remove("active"));
+            links[1].classList.add("active");
+        }
+
+        function setActiveLink(element) {
+            const links = document.querySelectorAll(".nav-link");
+            links.forEach(l => l.classList.remove("active"));
+            element.classList.add("active");
+        }
+
+        // RENDER CATALOG LOGIC
+        function renderCatalog(category) {
+            const container = document.getElementById("catalog-products");
+            container.style.opacity = "0"; // Trigger smooth slide/fade effect
+
+            setTimeout(() => {
+                container.innerHTML = "";
+                const filtered = products.filter(p => category === "ALL" || p.category === category);
+                
+                filtered.forEach(p => {
+                    const card = document.createElement("div");
+                    card.className = "product-card glass-card neon-glow-purple";
+                    
+                    let imageSection = "";
+                    if (p.isBattlepass) {
+                        imageSection = `
+                            <div class="battlepass-icon-container">
+                                <i data-lucide="shield-alert" class="battlepass-icon" style="width:70px; height:70px;"></i>
+                            </div>
+                        `;
+                    } else {
+                        imageSection = `
+                            <div class="card-img-container">
+                                <img src="${p.img}" alt="${p.name}" class="card-img">
+                                <span class="card-badge">${p.price === 0 ? 'Free' : 'Premium'}</span>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        ${imageSection}
+                        <div class="card-body">
+                            <h3 class="card-title">${p.name}</h3>
+                            <div class="card-price">
+                                <i data-lucide="coins" style="width:18px; height:18px;"></i> ${p.displayPrice}
+                            </div>
+                            <p class="card-desc">${p.shortDesc}</p>
+                            <div class="card-actions">
+                                <button class="btn-detail" onclick="openDetail('${p.id}')">Detail</button>
+                                <button class="btn-gradient btn-buy" onclick="openCheckout('${p.id}')">Buy Now</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+                
+                lucide.createIcons();
+                container.style.opacity = "1";
+            }, 200);
+        }
+
+        // FILTER TABS LOGIC
+        function filterCategory(category, element) {
+            const tabs = document.querySelectorAll(".tab-btn");
+            tabs.forEach(t => t.classList.remove("active"));
+            element.classList.add("active");
+            renderCatalog(category);
+        }
+
+        // OVERLAY CONTROL ACTIONS
+        function closeOverlay(id) {
+            document.getElementById(id).classList.remove("active");
+        }
+
+        // DETAIL PANEL FLOW
+        function openDetail(productId) {
+            const p = products.find(prod => prod.id === productId);
+            if (!p) return;
+            
+            const body = document.getElementById("detail-modal-body");
+            
+            let imgHtml = "";
+            if (p.isBattlepass) {
+                imgHtml = `
+                    <div class="battlepass-icon-container" style="height:200px;">
+                        <i data-lucide="shield-alert" class="battlepass-icon" style="width:80px; height:80px;"></i>
+                    </div>
+                `;
+            } else {
+                imgHtml = `<img src="${p.img}" alt="${p.name}">`;
+            }
+
+            body.innerHTML = `
+                <div class="detail-layout">
+                    <div class="detail-img-box">
+                        ${imgHtml}
+                    </div>
+                    <div class="detail-info">
+                        <h2>${p.name}</h2>
+                        <div class="detail-meta">
+                            <span class="meta-tag category">${p.category}</span>
+                            <span class="meta-tag price">${p.displayPrice}</span>
+                            <span class="meta-tag status">Available</span>
+                        </div>
+                        <div class="detail-desc-full">
+                            ${p.longDesc}
+                        </div>
+                        <button class="btn-gradient" style="width: 100%; padding: 14px;" onclick="closeOverlay('detail-overlay'); openCheckout('${p.id}');">
+                            <i data-lucide="shopping-cart"></i> Beli Sekarang
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            lucide.createIcons();
+            document.getElementById("detail-overlay").classList.add("active");
+        }
+
+        // CHECKOUT FLOW ENGINE
+        function openCheckout(productId) {
+            const p = products.find(prod => prod.id === productId);
+            if (!p) return;
+            
+            currentSelectedProduct = p;
+            selectedBPOption = "FULL"; // Reset default choice
+            
+            updateCheckoutSummary();
+            
+            document.getElementById("checkout-overlay").classList.add("active");
+        }
+
+        function updateCheckoutSummary() {
+            const p = currentSelectedProduct;
+            const summaryBox = document.getElementById("checkout-item-summary");
+            const totalValContainer = document.getElementById("checkout-total-val");
+            
+            let finalPrice = p.price;
+            let optionControlHtml = "";
+
+            if (p.isBattlepass) {
+                finalPrice = selectedBPOption === "FULL" ? p.fullPrice : p.halfPrice;
+                optionControlHtml = `
+                    <div class="bp-option-container">
+                        <div class="bp-option-title">Pilih Variasi Paket Battlepass:</div>
+                        <div class="bp-btn-group">
+                            <button type="button" class="bp-opt-btn ${selectedBPOption === 'HALF' ? 'active' : ''}" onclick="toggleBPOption('HALF')">Setengah (Rp10.000)</button>
+                            <button type="button" class="bp-opt-btn ${selectedBPOption === 'FULL' ? 'active' : ''}" onclick="toggleBPOption('FULL')">Lengkap (Rp20.000)</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            summaryBox.innerHTML = `
+                <div class="summary-item-row">
+                    <span class="summary-title">${p.name} ${p.isBattlepass ? '(' + (selectedBPOption === 'FULL' ? 'Lengkap' : 'Setengah') + ')' : ''}</span>
+                    <span class="summary-price">${finalPrice === 0 ? 'FREE' : 'Rp' + finalPrice.toLocaleString('id-ID')}</span>
+                </div>
+                <p style="font-size:0.85rem; color:rgba(255,255,255,0.6); line-height:1.4;">${p.shortDesc}</p>
+                ${optionControlHtml}
+            `;
+
+            totalValContainer.innerText = finalPrice === 0 ? "FREE" : "Rp" + finalPrice.toLocaleString('id-ID');
+        }
+
+        function toggleBPOption(option) {
+            selectedBPOption = option;
+            updateCheckoutSummary();
+        }
+
+        function selectPayment(method, element) {
+            selectedPaymentMethod = method;
+            const cards = document.querySelectorAll(".pay-card");
+            cards.forEach(c => c.classList.remove("active"));
+            element.classList.add("active");
+        }
+
+        // FORM SUBMIT & WHATSAPP GENERATION ENGINE
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const nameInput = document.getElementById("buyer-name").value.trim();
+            const msgInput = document.getElementById("buyer-msg").value.trim();
+            const p = currentSelectedProduct;
+            
+            let finalPrice = p.price;
+            let packageName = p.name;
+            
+            if (p.isBattlepass) {
+                finalPrice = selectedBPOption === "FULL" ? p.fullPrice : p.halfPrice;
+                packageName = `${p.name} (${selectedBPOption === 'FULL' ? 'Lengkap / Full' : 'Setengah / Half'})`;
+            }
+
+            const displayPriceString = finalPrice === 0 ? "FREE" : "Rp " + finalPrice.toLocaleString('id-ID');
+
+            // Constructing WhatsApp Text Document Format
+            const textMessage = 
+`*[INVOICE PREMIUM - ANVIL SMP STORE]*
+
+ID Transaksi: ANVIL-${Math.floor(100000 + Math.random() * 900000)}
+Nama / Nickname: ${nameInput}
+Produk Pesanan: ${packageName}
+Metode Pembayaran: ${selectedPaymentMethod}
+Total Tagihan: ${displayPriceString}
+
+*Pesan / Catatan:*
+"${msgInput}"
+
+---------------------------------------------
+_Otomatis dibuat via Sistem Checkout Premium 2026 Anvil SMP Store._`;
+
+            const encodedMessage = encodeURIComponent(textMessage);
+            const waUrl = `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER.replace('+', '')}&text=${encodedMessage}`;
+
+            // Trigger Animation Loader Screen to WhatsApp
+            closeOverlay('checkout-overlay');
+            const waLoader = document.getElementById("wa-loading-overlay");
+            waLoader.classList.add("active");
+
+            setTimeout(() => {
+                waLoader.classList.remove("active");
+                window.location.href = waUrl;
+                // Reset form inputs safely
+                document.getElementById("buyer-form").reset();
+            }, 2500); // Meticulous 2.5s premium duration delay
+        }
+    </script>
+</body>
+</html>
